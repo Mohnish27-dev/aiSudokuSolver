@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sudoku Solver — Extended Constraints</title>
+    <meta name="description" content="Solve extended Sudoku puzzles with diagonal, knight-move, king-move, and thermometer constraints using AI-powered constraint satisfaction.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-content">
+            <div class="logo-group">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="2" width="8" height="8" rx="2" fill="url(#g1)" opacity="0.9"/>
+                        <rect x="12" y="2" width="8" height="8" rx="2" fill="url(#g1)" opacity="0.6"/>
+                        <rect x="22" y="2" width="8" height="8" rx="2" fill="url(#g1)" opacity="0.9"/>
+                        <rect x="2" y="12" width="8" height="8" rx="2" fill="url(#g1)" opacity="0.6"/>
+                        <rect x="12" y="12" width="8" height="8" rx="2" fill="url(#g2)" opacity="1"/>
+                        <rect x="22" y="12" width="8" height="8" rx="2" fill="url(#g1)" opacity="0.6"/>
+                        <rect x="2" y="22" width="8" height="8" rx="2" fill="url(#g1)" opacity="0.9"/>
+                        <rect x="12" y="22" width="8" height="8" rx="2" fill="url(#g1)" opacity="0.6"/>
+                        <rect x="22" y="22" width="8" height="8" rx="2" fill="url(#g1)" opacity="0.9"/>
+                        <defs>
+                            <linearGradient id="g1" x1="0" y1="0" x2="30" y2="30">
+                                <stop stop-color="#818cf8"/>
+                                <stop offset="1" stop-color="#6366f1"/>
+                            </linearGradient>
+                            <linearGradient id="g2" x1="0" y1="0" x2="20" y2="20">
+                                <stop stop-color="#c084fc"/>
+                                <stop offset="1" stop-color="#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1>AI Sudoku Solver</h1>
+                    <p class="subtitle">Extended Constraints • CSP • Backtracking</p>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge badge-purple">Constraint Propagation</span>
+                <span class="badge badge-blue">AC-3</span>
+                <span class="badge badge-green">MRV Heuristic</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app-main">
+        <div class="layout">
+            <!-- Left Panel: Controls -->
+            <aside id="controls-panel" class="panel">
+                <div class="panel-header">
+                    <h2>⚙️ Configuration</h2>
+                </div>
+
+                <!-- Example Selector -->
+                <div class="control-group">
+                    <label for="example-select">Load Example Puzzle</label>
+                    <select id="example-select">
+                        <option value="">— Select a puzzle —</option>
+                    </select>
+                </div>
+
+                <!-- Constraints -->
+                <div class="control-group">
+                    <label>Active Constraints</label>
+                    <div class="constraint-toggles" id="constraint-toggles">
+                        <div class="toggle-item active" data-constraint="standard">
+                            <div class="toggle-switch on"></div>
+                            <span class="toggle-label">Standard</span>
+                            <span class="toggle-desc">Row / Col / Box</span>
+                        </div>
+                        <div class="toggle-item" data-constraint="diagonal">
+                            <div class="toggle-switch"></div>
+                            <span class="toggle-label">Diagonal</span>
+                            <span class="toggle-desc">Both main diagonals</span>
+                        </div>
+                        <div class="toggle-item" data-constraint="knight">
+                            <div class="toggle-switch"></div>
+                            <span class="toggle-label">Knight Move</span>
+                            <span class="toggle-desc">Chess L-shape</span>
+                        </div>
+                        <div class="toggle-item" data-constraint="king">
+                            <div class="toggle-switch"></div>
+                            <span class="toggle-label">King Move</span>
+                            <span class="toggle-desc">Diagonal adjacency</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="control-group actions">
+                    <button id="btn-solve" class="btn btn-primary">
+                        <span class="btn-icon">🧠</span>
+                        <span>Solve Puzzle</span>
+                    </button>
+                    <button id="btn-clear" class="btn btn-secondary">
+                        <span class="btn-icon">🗑️</span>
+                        <span>Clear Grid</span>
+                    </button>
+                    <button id="btn-reset" class="btn btn-ghost">
+                        <span class="btn-icon">↺</span>
+                        <span>Reset to Input</span>
+                    </button>
+                </div>
+
+                <!-- Algorithm Info -->
+                <div class="control-group info-card" id="algo-info">
+                    <h3>🔬 Algorithm Pipeline</h3>
+                    <ol class="algo-steps">
+                        <li><span class="step-num">1</span> Constraint Propagation <em>(Elimination)</em></li>
+                        <li><span class="step-num">2</span> Hidden Singles <em>(Only Choice)</em></li>
+                        <li><span class="step-num">3</span> Naked Pairs/Triples <em>(Subset Inference)</em></li>
+                        <li><span class="step-num">4</span> AC-3 <em>(Arc Consistency)</em></li>
+                        <li><span class="step-num">5</span> Backtracking + MRV <em>(Search)</em></li>
+                    </ol>
+                </div>
+            </aside>
+
+            <!-- Center: Sudoku Grid -->
+            <section id="grid-section" class="panel grid-panel">
+                <div class="grid-container">
+                    <div id="sudoku-grid" class="sudoku-grid">
+                        <!-- Grid cells generated by JS -->
+                    </div>
+                    <div id="grid-overlay" class="grid-overlay hidden">
+                        <div class="overlay-content">
+                            <div class="spinner"></div>
+                            <p>Solving...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Digit Pad -->
+                <div id="digit-pad" class="digit-pad">
+                    <button class="digit-btn" data-digit="1">1</button>
+                    <button class="digit-btn" data-digit="2">2</button>
+                    <button class="digit-btn" data-digit="3">3</button>
+                    <button class="digit-btn" data-digit="4">4</button>
+                    <button class="digit-btn" data-digit="5">5</button>
+                    <button class="digit-btn" data-digit="6">6</button>
+                    <button class="digit-btn" data-digit="7">7</button>
+                    <button class="digit-btn" data-digit="8">8</button>
+                    <button class="digit-btn" data-digit="9">9</button>
+                    <button class="digit-btn digit-clear" data-digit="0">✕</button>
+                </div>
+            </section>
+
+            <!-- Right Panel: Stats & Log -->
+            <aside id="stats-panel" class="panel">
+                <div class="panel-header">
+                    <h2>📊 Results</h2>
+                </div>
+
+                <!-- Status -->
+                <div id="status-card" class="status-card status-idle">
+                    <div class="status-icon">⏳</div>
+                    <div class="status-text">Ready to solve</div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div id="stats-grid" class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-time">—</div>
+                        <div class="stat-label">Time</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-propagations">—</div>
+                        <div class="stat-label">Propagations</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-inferences">—</div>
+                        <div class="stat-label">Inferences</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-arcs">—</div>
+                        <div class="stat-label">Arc Revisions</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-backtracks">—</div>
+                        <div class="stat-label">Backtracks</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-filled">—</div>
+                        <div class="stat-label">Cells Filled</div>
+                    </div>
+                </div>
+
+                <!-- Solve Log -->
+                <div class="control-group">
+                    <label>Solve Log</label>
+                    <div id="solve-log" class="solve-log">
+                        <div class="log-empty">Solve a puzzle to see the log</div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="app-footer">
+        <p>AI-Based Extended Sudoku Solver — CSP · Constraint Propagation · Arc Consistency · Backtracking Search</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

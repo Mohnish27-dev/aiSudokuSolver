@@ -1,0 +1,13 @@
+{
+  "name": "ai-sudoku-solver",
+  "version": "1.0.0",
+  "description": "AI-Based Extended Sudoku Solver — Node.js backend with Python CSP solver",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}
